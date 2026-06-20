@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Short Paragraph Writing Test</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#059669', // Emerald 600
+                        'primary-light': '#10b981', // Emerald 500
+                        'bg-soft': '#f0fdf4', // Green 50
+                        'note-bg': '#dcfce7', // Green 100 (Pastel Green)
+                        'note-border': '#22c55e', // Green 500
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        /* Custom Scrollbar */
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #10b981; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #059669; }
+        
+        /* Banner Animation */
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .banner-enter { animation: slideDown 0.4s ease-out forwards; }
+
+        /* Content Editable Styles */
+        [contenteditable="true"]:empty:before {
+            content: attr(placeholder);
+            color: #9ca3af;
+            pointer-events: none;
+            display: block; 
+        }
+        [contenteditable="true"] { outline: none; }
+
+        /* Pastel Green Inline Note Styles (Teacher Note) */
+        .inline-note {
+            background-color: var(--note-bg);
+            border-bottom: 2px dashed var(--note-border);
+            padding: 0 4px;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            color: #166534;
+            font-weight: 500;
+        }
+        .inline-note:hover { background-color: #bbf7d0; }
+
+        /* Strike Styles */
+        strike, s, del { text-decoration: line-through !important; color: #6b7280;}
+        
+        /* Number Input removal */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        .question-btn.active {
+            background-color: #059669;
+            color: white;
+            border-color: #059669;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col pb-20">
+
+    <!-- Header -->
+    <header class="bg-white border-b-2 border-primary-light px-6 py-4 flex items-center shadow-sm justify-between sticky top-0 z-30">
+        <div class="flex items-center">
+            <i class="fa-solid fa-laptop-file text-primary-light text-2xl mr-3"></i>
+            <h1 class="text-primary text-xl md:text-2xl font-bold">Writing Assessment: Types of Education</h1>
+        </div>
+        <div id="studentInfoDisplay" class="hidden font-medium text-gray-600 bg-gray-100 px-4 py-1.5 rounded-full shadow-inner text-sm">
+            <i class="fa-solid fa-user-graduate mr-2 text-primary"></i> <span id="dispStudentName"></span>
+        </div>
+    </header>
+
+    <!-- Share Banner -->
+    <div id="shareBanner" class="hidden bg-primary text-white px-6 py-3 flex justify-between items-center shadow-md z-50 sticky top-[62px] transition-colors duration-300">
+        <div class="flex items-center">
+            <i id="bannerIcon" class="fa-solid fa-circle-check text-green-300 mr-2 text-xl"></i>
+            <span id="bannerText" class="font-medium text-sm md:text-base">Link created! Copy and share.</span>
+        </div>
+        <button onclick="copyShareLink()" class="bg-white text-primary hover:bg-gray-100 px-4 py-1.5 rounded-full text-sm font-bold transition flex items-center shadow">
+            <i class="fa-regular fa-copy mr-2"></i> Copy Link
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full max-w-[1400px] mx-auto flex flex-col lg:flex-row gap-6 p-4 md:p-6 items-stretch">
+        
+        <!-- Left Panel: Navigation & Instructions -->
+        <div class="w-full lg:w-[40%] flex flex-col gap-4 shrink-0">
+            
+            <!-- Move Student Info & Banners Here -->
+            <div id="studentNameContainer" class="bg-white border-2 border-primary p-5 rounded-xl shadow-sm mb-1">
+                <label class="block text-sm font-bold text-gray-800 mb-2"><i class="fa-solid fa-user-pen text-primary mr-2"></i>Họ và Tên Học Sinh <span class="text-red-500">*</span></label>
+                <input type="text" id="studentName" placeholder="Vui lòng nhập họ và tên của bạn trước khi làm bài..." class="w-full border border-gray-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-primary transition bg-gray-50 text-gray-800 font-medium">
+            </div>
+            
+            <div id="studentModeBanner" class="mb-1">
+                <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg flex items-center shadow-sm text-sm">
+                    <i class="fa-solid fa-shield-halved text-red-500 mr-3 text-lg"></i>
+                    <div>
+                        <p class="font-bold mb-0.5">Hệ thống giám sát đang bật</p>
+                        <p>Nghiêm cấm Copy/Paste. Hệ thống sẽ ghi nhận nếu chuyển Tab.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200">
+                <h3 class="text-lg font-bold text-primary border-b pb-2 mb-3"><i class="fa-solid fa-clipboard-list mr-2"></i>Task Description</h3>
+                <p class="text-gray-700 text-sm font-medium mb-3">Từ câu hỏi được chọn, hãy viết một đoạn văn ngắn đưa ra lập luận và phát triển toàn diện.</p>
+                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded text-sm text-yellow-800 space-y-1">
+                    <p class="font-bold">* Yêu cầu trọng tâm:</p>
+                    <ul class="list-disc pl-5">
+                        <li><strong>Core Idea & Development</strong> (chú trọng phân tích nguyên nhân & hệ quả).</li>
+                        <li>Dẫn dắt ý tưởng đầy đủ, logic, không nhảy cóc hay thiếu liên kết.</li>
+                        <li>Sử dụng từ nối câu/nối ý phù hợp.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Question Navigation -->
+            <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 flex-1 flex flex-col">
+                <h3 class="text-md font-bold text-gray-800 mb-3 text-center">Điều hướng câu hỏi</h3>
+                
+                <div class="flex items-center justify-between bg-gray-50 border border-gray-200 p-2 rounded-lg">
+                    <button onclick="navigateQuestion(-1)" id="btnPrevQLeft" class="px-4 py-2 bg-white hover:bg-gray-100 text-gray-700 font-bold rounded shadow-sm transition flex items-center text-sm disabled:opacity-50 disabled:cursor-not-allowed border border-gray-200">
+                        <i class="fa-solid fa-chevron-left mr-2"></i> Trước
+                    </button>
+                    
+                    <div class="text-center">
+                        <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block mb-1">Đang làm</span>
+                        <span class="font-black text-primary text-lg" id="leftNavQNum">Câu 1 / 4</span>
+                    </div>
+
+                    <button onclick="navigateQuestion(1)" id="btnNextQLeft" class="px-4 py-2 bg-white hover:bg-gray-100 text-gray-700 font-bold rounded shadow-sm transition flex items-center text-sm disabled:opacity-50 disabled:cursor-not-allowed border border-gray-200">
+                        Tiếp <i class="fa-solid fa-chevron-right ml-2"></i>
+                    </button>
+                </div>
+                
+                <div class="mt-5 text-center bg-gray-50 border border-dashed border-gray-300 py-2 rounded-lg">
+                     <span class="text-sm font-medium text-gray-500 transition-colors" id="leftNavStatus">Chưa hoàn thành <i class="fa-regular fa-circle ml-1"></i></span>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- Right Panel: Editor & Grading -->
+        <div class="w-full lg:w-[60%] bg-white flex flex-col rounded-xl shadow-sm border border-gray-200 relative overflow-hidden flex-1">
+            
+            <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50">
+                <h2 class="text-gray-800 text-lg font-bold flex items-center gap-2">
+                    <span id="editorTitleBadge" class="bg-primary text-white w-7 h-7 rounded-full flex items-center justify-center text-sm">1</span>
+                    Khu vực viết bài
+                </h2>
+                <div class="text-sm font-medium bg-white border border-gray-200 px-3 py-1 rounded-full shadow-sm text-gray-500">
+                    Words: <span id="wordCount" class="font-bold text-primary">0</span>
+                </div>
+            </div>
+
+            <div class="p-6 flex-1 flex flex-col">
+                
+                <div id="teacherModeBanner" class="hidden mb-4 bg-yellow-50 border border-yellow-200 text-yellow-800 px-4 py-3 rounded-lg flex items-start sm:items-center shadow-sm text-sm">
+                     <i class="fa-solid fa-marker text-yellow-600 mr-3 text-lg mt-0.5 sm:mt-0"></i>
+                     <div>
+                         <p class="font-bold">Chế độ chấm điểm (Teacher Mode)</p>
+                         <p>Bôi đen đoạn văn để sử dụng thanh công cụ chấm chữa. Chấm điểm riêng biệt cho từng câu hỏi.</p>
+                     </div>
+                </div>
+
+                <div id="feedbackModeBanner" class="hidden mb-4 bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded-lg flex items-center shadow-sm text-sm">
+                     <i class="fa-solid fa-envelope-open-text text-blue-600 mr-3 text-lg"></i>
+                     <div>
+                         <p class="font-bold">Chế độ xem phản hồi</p>
+                         <p>Click vào các cụm từ được <span class="bg-note-bg border-b-2 border-dashed border-note-border px-1 text-green-800 font-medium rounded">bôi nền xanh</span> để xem ghi chú của giáo viên.</p>
+                     </div>
+                </div>
+
+                <!-- Đề bài hiển thị trên ô Text Area -->
+                <div class="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg shrink-0">
+                    <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Đề bài:</span>
+                    <p id="currentQuestionText" class="text-gray-800 font-bold text-lg mt-1 leading-snug"></p>
+                    
+                    <!-- Hint Accordion -->
+                    <details class="mt-4 group bg-white rounded border border-blue-100 shadow-sm">
+                        <summary class="cursor-pointer font-medium text-sm text-blue-700 py-2 px-3 hover:bg-blue-50 transition list-none flex justify-between items-center">
+                            <span><i class="fa-regular fa-lightbulb text-yellow-500 mr-2"></i> Gợi ý tư duy (Socratic Hints)</span>
+                            <i class="fa-solid fa-chevron-down text-xs transition-transform group-open:rotate-180"></i>
+                        </summary>
+                        <div class="p-3 border-t border-blue-100 text-sm text-gray-700 bg-gray-50 leading-relaxed italic" id="currentHintText">
+                            <!-- Hint injected via JS -->
+                        </div>
+                    </details>
+                </div>
+
+                <!-- Text Areas -->
+                <!-- MODE A: WRITING AREA (STUDENT) -->
+                <textarea id="essayContent" spellcheck="false" class="flex-1 w-full border border-gray-300 rounded-lg p-4 resize-none focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition custom-scrollbar min-h-[250px] text-gray-800 text-base leading-relaxed" placeholder="Bắt đầu viết câu trả lời của bạn tại đây..."></textarea>
+
+                <!-- MODE B & C: EDITING AREA (TEACHER / FEEDBACK) -->
+                <div id="teacherEditorSection" class="hidden flex-1 flex flex-col h-full min-h-[300px]">
+                    <!-- Teacher Toolbar -->
+                    <div id="teacherToolbar" class="flex flex-wrap gap-2 mb-2 bg-gray-100 p-2 border border-gray-300 rounded-t-lg border-b-0 shadow-inner items-center">
+                        <button onclick="formatText('foreColor', '#ef4444')" class="px-3 py-1.5 bg-white border border-gray-200 rounded text-sm hover:bg-red-50 flex items-center gap-1 font-bold text-red-500 transition-colors shadow-sm" title="Mark as Error (Red)"><i class="fa-solid fa-a"></i> Red</button>
+                        <button onclick="formatText('hiliteColor', '#fef08a')" class="px-3 py-1.5 bg-white border border-gray-200 rounded text-sm hover:bg-yellow-50 flex items-center gap-1 font-bold text-yellow-600 transition-colors shadow-sm" title="Highlight Text (Yellow)"><i class="fa-solid fa-highlighter"></i> Highlight</button>
+                        <button onclick="formatText('strikeThrough', null)" class="px-3 py-1.5 bg-white border border-gray-200 rounded text-sm hover:bg-gray-50 flex items-center gap-1 font-bold text-gray-500 transition-colors shadow-sm" title="Strikethrough (Gạch bỏ chữ)"><i class="fa-solid fa-strikethrough"></i> Strike</button>
+                        
+                        <div class="w-px h-6 bg-gray-300 mx-1"></div>
+                        
+                        <!-- Custom Pastel Green Note Button -->
+                        <button onclick="addInlineNote()" class="px-3 py-1.5 bg-[#dcfce7] border border-[#22c55e] rounded text-sm hover:bg-[#bbf7d0] flex items-center gap-1 font-bold text-[#166534] shadow-sm transition-colors" title="Thêm Note xanh lá"><i class="fa-solid fa-comment-medical"></i> Add Note</button>
+                        
+                        <div class="w-px h-6 bg-gray-300 mx-1"></div>
+                        
+                        <button onclick="formatText('bold', null)" class="px-3 py-1.5 bg-white border border-gray-200 rounded text-sm hover:bg-gray-50 font-extrabold transition-colors shadow-sm" title="Bold Text">B</button>
+                        <button onclick="formatText('removeFormat', null)" class="px-3 py-1.5 bg-white border border-gray-200 rounded text-sm hover:bg-gray-50 text-gray-500 ml-auto transition-colors shadow-sm" title="Clear All Formatting"><i class="fa-solid fa-eraser"></i> Clear</button>
+                    </div>
+                    
+                    <!-- Rich Text Div -->
+                    <div id="teacherContent" class="flex-1 w-full border border-gray-300 p-4 bg-white focus:outline-none focus:ring-2 focus:ring-primary overflow-y-auto custom-scrollbar text-base leading-relaxed text-gray-800 mb-4" style="min-height: 200px;"></div>
+                    
+                    <!-- Score Input & Display Block -->
+                    <div id="scoreBlock" class="mt-2 p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                        <h4 class="text-sm font-bold text-gray-800 mb-3 flex items-center"><i class="fa-solid fa-chart-bar text-primary mr-2"></i>Điểm số & Nhận xét (Câu <span id="scoreLabelNum">1</span>)</h4>
+                        
+                        <!-- Score Inputs -->
+                        <div class="grid grid-cols-5 gap-2 md:gap-4 mb-4">
+                            <div class="bg-white border border-gray-200 p-2 rounded text-center shadow-sm">
+                                <label class="block text-xs font-bold text-gray-500 mb-1">TR</label>
+                                <input type="number" id="scoreTR" min="0" max="9" step="0.5" class="w-full text-center outline-none font-bold text-gray-800 focus:text-primary teacher-input" oninput="calcOverall()">
+                            </div>
+                            <div class="bg-white border border-gray-200 p-2 rounded text-center shadow-sm">
+                                <label class="block text-xs font-bold text-gray-500 mb-1">CC</label>
+                                <input type="number" id="scoreCC" min="0" max="9" step="0.5" class="w-full text-center outline-none font-bold text-gray-800 focus:text-primary teacher-input" oninput="calcOverall()">
+                            </div>
+                            <div class="bg-white border border-gray-200 p-2 rounded text-center shadow-sm">
+                                <label class="block text-xs font-bold text-gray-500 mb-1">LR</label>
+                                <input type="number" id="scoreLR" min="0" max="9" step="0.5" class="w-full text-center outline-none font-bold text-gray-800 focus:text-primary teacher-input" oninput="calcOverall()">
+                            </div>
+                            <div class="bg-white border border-gray-200 p-2 rounded text-center shadow-sm">
+                                <label class="block text-xs font-bold text-gray-500 mb-1">GRA</label>
+                                <input type="number" id="scoreGRA" min="0" max="9" step="0.5" class="w-full text-center outline-none font-bold text-gray-800 focus:text-primary teacher-input" oninput="calcOverall()">
+                            </div>
+                            <div class="bg-bg-soft border border-primary p-2 rounded text-center shadow-sm flex flex-col justify-center">
+                                <label class="block text-xs font-bold text-primary mb-1">Overall</label>
+                                <span id="scoreOverall" class="text-xl font-black text-primary">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Feedback Area -->
+                        <textarea id="teacherFeedback" class="w-full border border-gray-300 rounded p-3 resize-y focus:outline-none focus:ring-2 focus:ring-primary transition min-h-[100px] text-sm text-gray-700 teacher-input" placeholder="Viết nhận xét chi tiết, chỉ ra điểm tốt và điểm cần cải thiện cho đoạn văn này..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Navigation Controls inside Editor -->
+                <div class="mt-4 flex justify-between items-center pt-4 border-t border-gray-100">
+                    <button onclick="navigateQuestion(-1)" id="btnPrevQRight" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition shadow-sm flex items-center text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> Câu trước
+                    </button>
+                    <span class="text-sm font-bold text-gray-400" id="editorProgressText">1 / 4</span>
+                    <button onclick="navigateQuestion(1)" id="btnNextQRight" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium rounded-lg transition shadow-sm flex items-center text-sm disabled:opacity-50 disabled:cursor-not-allowed">
+                        Câu tiếp <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Tooltip for Pastel Green Notes -->
+    <div id="noteTooltip" class="hidden fixed z-[100] bg-gray-800 text-white text-sm px-4 py-2.5 rounded-lg shadow-2xl max-w-xs transition-opacity duration-200 opacity-0 pointer-events-none whitespace-pre-wrap border border-gray-700 font-medium">
+        <div id="noteContent" class="mb-1 leading-relaxed"></div>
+        <div class="absolute w-3 h-3 bg-gray-800 border-b border-r border-gray-700 transform rotate-45 -bottom-1.5 left-1/2 -translate-x-1/2"></div>
+    </div>
+
+    <!-- Bottom Action Bar -->
+    <div class="fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 px-6 py-4 flex justify-between items-center shadow-[0_-4px_15px_-5px_rgba(0,0,0,0.1)] z-40">
+        
+        <div class="flex items-center gap-3">
+            <div id="cheatWarningBlock" class="hidden items-center bg-red-100 text-red-700 px-3 py-1.5 rounded-full text-xs font-bold border border-red-200">
+                <i class="fa-solid fa-triangle-exclamation mr-1.5"></i> Chuyển tab: <span id="cheatCountDisplay">0</span> lần
+            </div>
+            <div id="completionStatus" class="text-sm font-bold text-gray-500">
+                Đã làm: <span id="completedCount" class="text-primary">0</span>/4 câu
+            </div>
+        </div>
+
+        <div id="actionButtonsContainer" class="flex gap-3">
+            <button id="submitStudentBtn" onclick="generateLink('grade')" class="bg-primary text-white hover:bg-emerald-700 px-8 py-2.5 rounded-full font-bold transition shadow-lg flex items-center transform hover:scale-105 active:scale-95">
+                <i class="fa-solid fa-paper-plane mr-2"></i> Nộp bài (Submit)
+            </button>
+            <button id="submitTeacherBtn" onclick="generateLink('feedback')" class="hidden bg-yellow-500 text-yellow-900 hover:bg-yellow-400 px-8 py-2.5 rounded-full font-bold transition shadow-lg flex items-center transform hover:scale-105 active:scale-95">
+                <i class="fa-solid fa-share-nodes mr-2"></i> Tạo link Trả bài
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. DATA STRUCTURE & CONSTANTS ---
+        const questionsData = [
+            {
+                id: 1,
+                title: "Question 1: E-learning & Social Development",
+                question: "What causes the lack of direct interaction in e-learning, and what are the consequences for the student's social development?",
+                hint: "1. Theo em, tại sao học online lại hạn chế tương tác trực tiếp? (Gợi ý: Liên quan đến thiết bị, không gian học tập và sự hiện diện vật lý).<br>2. Việc thiếu giao tiếp thường xuyên này ảnh hưởng thế nào đến các kỹ năng mềm, sự tự tin và khả năng xây dựng mối quan hệ của học sinh khi ra ngoài xã hội?"
+            },
+            {
+                id: 2,
+                title: "Question 2: Traditional Classroom Structure",
+                question: "Why do traditional classrooms offer a more 'structured' environment, and how does this affect student concentration?",
+                hint: "1. Điều gì ở lớp học truyền thống khiến học sinh phải tuân thủ kỷ luật tốt hơn? (Gợi ý: Vai trò giám sát của giáo viên, tương tác trực tiếp, khung thời gian cố định).<br>2. Môi trường có tính kỷ luật cao này giúp ích gì cho khả năng tập trung và tinh thần học tập của các bạn so với khi tự học ở nhà?"
+            },
+            {
+                id: 3,
+                title: "Question 3: Vocational Training & Labor Market",
+                question: "Why is vocational training often linked to 'employment readiness,' and what is its positive impact on the labor market?",
+                hint: "1. Trọng tâm của trường nghề là gì? (Gợi ý: So sánh tỷ trọng giữa học lý thuyết hàn lâm và đào tạo kỹ năng thực hành/tay nghề).<br>2. Tại sao những kỹ năng thực tiễn này lại giúp người học có việc làm ngay, và điều đó giải quyết bài toán thiếu hụt nhân lực nào cho nền kinh tế?"
+            },
+            {
+                id: 4,
+                title: "Question 4: Academic Education & Economy",
+                question: "Why does academic education help create a highly educated workforce, and how does this promote national economic growth?",
+                hint: "1. Môi trường đại học rèn luyện cho sinh viên những khả năng tư duy bậc cao nào? (Gợi ý: Khả năng nghiên cứu, tư duy phản biện, phân tích chuyên sâu).<br>2. Một lực lượng lao động được đào tạo bài bản như vậy sẽ đóng góp gì cho các ngành công nghiệp mũi nhọn và sự phát triển kinh tế chung của đất nước?"
+            }
+        ];
+
+        // State object to hold all user inputs
+        let appState = {
+            n: "", // Student Name
+            m: "student", // Mode: student, grade, feedback
+            c: 0, // Cheat count (tab switches)
+            // Array of 4 items for the 4 questions
+            data: [
+                { s: "", gt: "", sc: ["","","",""], fb: "" }, // Q1: student text, graded text, scores[TR,CC,LR,GRA], feedback
+                { s: "", gt: "", sc: ["","","",""], fb: "" }, // Q2
+                { s: "", gt: "", sc: ["","","",""], fb: "" }, // Q3
+                { s: "", gt: "", sc: ["","","",""], fb: "" }  // Q4
+            ]
+        };
+
+        let currentQIndex = 0; // 0 to 3
+
+        // --- 2. INITIALIZATION & UI RENDERING ---
+        function initApp() {
+            parseURLData();
+            setupAntiCheat();
+            setupPastePrevention();
+            loadQuestion(0);
+            updateGlobalUI();
+        }
+
+        function loadQuestion(index) {
+            currentQIndex = index;
+            const q = questionsData[index];
+            
+            // Update Left & Right Nav Buttons
+            document.getElementById('leftNavQNum').innerText = `Câu ${index + 1} / 4`;
+            
+            const isFirst = index === 0;
+            const isLast = index === questionsData.length - 1;
+            document.getElementById('btnPrevQLeft').disabled = isFirst;
+            document.getElementById('btnPrevQRight').disabled = isFirst;
+            document.getElementById('btnNextQLeft').disabled = isLast;
+            document.getElementById('btnNextQRight').disabled = isLast;
+
+            // Update Right Panel UI texts
+            document.getElementById('currentQuestionText').innerText = q.question;
+            document.getElementById('currentHintText').innerHTML = q.hint;
+            document.getElementById('editorTitleBadge').innerText = index + 1;
+            document.getElementById('scoreLabelNum').innerText = index + 1;
+            document.getElementById('editorProgressText').innerText = `${index + 1} / 4`;
+
+            // Load Data into Editor based on Mode
+            const qData = appState.data[index];
+            
+            if (appState.m === 'student') {
+                const ta = document.getElementById('essayContent');
+                ta.value = qData.s;
+                updateWordCount(qData.s);
+                ta.focus();
+            } else {
+                // Teacher or Feedback Mode
+                const contentDiv = document.getElementById('teacherContent');
+                if (appState.m === 'grade' && qData.gt === '') {
+                    contentDiv.innerHTML = qData.s.replace(/\n/g, '<br>');
+                } else {
+                    contentDiv.innerHTML = qData.gt;
+                }
+                updateWordCount(contentDiv.innerText);
+
+                document.getElementById('scoreTR').value = qData.sc[0];
+                document.getElementById('scoreCC').value = qData.sc[1];
+                document.getElementById('scoreLR').value = qData.sc[2];
+                document.getElementById('scoreGRA').value = qData.sc[3];
+                calcOverall();
+                document.getElementById('teacherFeedback').value = qData.fb;
+            }
+
+            updateCompletionStatus();
+        }
+
+        function saveCurrentContext() {
+            const qData = appState.data[currentQIndex];
+            if (appState.m === 'student') {
+                qData.s = document.getElementById('essayContent').value;
+            } else if (appState.m === 'grade') {
+                qData.gt = document.getElementById('teacherContent').innerHTML;
+                qData.sc[0] = document.getElementById('scoreTR').value;
+                qData.sc[1] = document.getElementById('scoreCC').value;
+                qData.sc[2] = document.getElementById('scoreLR').value;
+                qData.sc[3] = document.getElementById('scoreGRA').value;
+                qData.fb = document.getElementById('teacherFeedback').value;
+            }
+        }
+
+        function updateGlobalUI() {
+            const m = appState.m;
+            
+            if (m === 'student') {
+                document.getElementById('studentNameContainer').classList.remove('hidden');
+                document.getElementById('studentModeBanner').classList.remove('hidden');
+                document.getElementById('essayContent').classList.remove('hidden');
+                document.getElementById('submitStudentBtn').classList.remove('hidden');
+            } else {
+                document.getElementById('studentNameContainer').classList.add('hidden');
+                document.getElementById('essayContent').classList.add('hidden');
+                document.getElementById('teacherEditorSection').classList.remove('hidden');
+                document.getElementById('studentModeBanner').classList.add('hidden');
+                
+                // Show Student Name in Header
+                document.getElementById('studentInfoDisplay').classList.remove('hidden');
+                document.getElementById('dispStudentName').innerText = appState.n;
+
+                if (m === 'grade') {
+                    document.getElementById('teacherModeBanner').classList.remove('hidden');
+                    document.getElementById('submitTeacherBtn').classList.remove('hidden');
+                    document.getElementById('teacherContent').setAttribute('contenteditable', 'true');
+                    document.getElementById('teacherContent').classList.replace('rounded-md', 'rounded-b-md');
+                    
+                    // Show Cheat count if > 0
+                    if (appState.c > 0) {
+                        const cheatBlock = document.getElementById('cheatWarningBlock');
+                        cheatBlock.classList.remove('hidden');
+                        cheatBlock.classList.add('flex');
+                        document.getElementById('cheatCountDisplay').innerText = appState.c;
+                    }
+
+                } else if (m === 'feedback') {
+                    document.getElementById('feedbackModeBanner').classList.remove('hidden');
+                    document.getElementById('teacherToolbar').classList.add('hidden');
+                    const tc = document.getElementById('teacherContent');
+                    tc.setAttribute('contenteditable', 'false');
+                    tc.classList.add('bg-gray-50', 'rounded-lg', 'border-t');
+                    
+                    // Disable inputs
+                    document.querySelectorAll('.teacher-input').forEach(el => {
+                        el.readOnly = true;
+                        if(el.tagName === 'INPUT') el.classList.add('bg-gray-100', 'text-gray-500');
+                        if(el.tagName === 'TEXTAREA') el.classList.add('bg-[#f8fafc]', 'border-blue-200');
+                    });
+                    
+                    // Hide action buttons in feedback mode
+                    document.getElementById('actionButtonsContainer').classList.add('hidden');
+                }
+            }
+        }
+
+        // --- 3. EVENT LISTENERS & UTILS ---
+        document.getElementById('essayContent').addEventListener('input', function(e) { 
+            updateWordCount(e.target.value); 
+            updateCompletionStatus();
+        });
+        document.getElementById('teacherContent').addEventListener('input', function(e) { 
+            updateWordCount(e.target.innerText); 
+        });
+
+        function updateWordCount(text) {
+            const trimmed = text.replace(/<[^>]*>?/gm, ' ').trim(); // remove html tags if grading
+            const count = trimmed === '' ? 0 : trimmed.split(/\s+/).length;
+            document.getElementById('wordCount').innerText = count;
+        }
+
+        function updateCompletionStatus() {
+            if(appState.m !== 'student') {
+                const statusEl = document.getElementById('leftNavStatus');
+                if (statusEl) {
+                    statusEl.innerHTML = `Đã nộp bài <i class="fa-solid fa-check-circle text-primary ml-1"></i>`;
+                    statusEl.className = "text-sm font-bold text-primary transition-colors";
+                }
+                return;
+            }
+            // Temp save current to count correctly
+            appState.data[currentQIndex].s = document.getElementById('essayContent').value;
+            let count = 0;
+            appState.data.forEach(q => {
+                if (q.s.trim().length > 10) count++; // Consider answered if > 10 chars
+            });
+            document.getElementById('completedCount').innerText = count;
+
+            // Update Left Nav Status for current question
+            const currentQ = appState.data[currentQIndex];
+            const statusEl = document.getElementById('leftNavStatus');
+            if (statusEl) {
+                if (currentQ.s.trim().length > 10) {
+                    statusEl.innerHTML = `Đã hoàn thành <i class="fa-solid fa-check-circle text-primary ml-1"></i>`;
+                    statusEl.className = "text-sm font-bold text-primary transition-colors";
+                } else {
+                    statusEl.innerHTML = `Chưa hoàn thành <i class="fa-regular fa-circle ml-1"></i>`;
+                    statusEl.className = "text-sm font-medium text-gray-500 transition-colors";
+                }
+            }
+        }
+
+        // --- 4. TEACHER FORMATTING (Teacher Mode Logic) ---
+        function formatText(command, value) {
+            document.execCommand(command, false, value);
+            document.getElementById('teacherContent').focus();
+        }
+
+        function addInlineNote() {
+            const selection = window.getSelection();
+            if (!selection.rangeCount || selection.toString().trim() === '') {
+                showMessageBox("Hãy bôi đen chữ trước khi thêm Note.", true);
+                return;
+            }
+            const noteText = prompt("Nhập nhận xét (Feedback) cho đoạn bôi đen:");
+            if (noteText && noteText.trim() !== "") {
+                const safeNote = noteText.replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\n/g, '<br>');
+                const selectedText = selection.toString();
+                const spanHTML = `<span class="inline-note" data-note="${safeNote}" onclick="showNote(this, event)">${selectedText}</span>`;
+                document.execCommand('insertHTML', false, spanHTML);
+            }
+        }
+
+        function showNote(element, event) {
+            event.stopPropagation();
+            const tooltip = document.getElementById('noteTooltip');
+            const content = document.getElementById('noteContent');
+            content.innerHTML = element.getAttribute('data-note');
+            tooltip.classList.remove('hidden');
+            
+            const rect = element.getBoundingClientRect();
+            tooltip.style.opacity = '0';
+            tooltip.style.top = '0';
+            tooltip.style.left = '0';
+            
+            setTimeout(() => {
+                const finalRect = tooltip.getBoundingClientRect();
+                const top = rect.top - finalRect.height - 8; 
+                const left = rect.left + (rect.width / 2) - (finalRect.width / 2);
+                tooltip.style.top = `${top}px`;
+                tooltip.style.left = `${left}px`;
+                tooltip.style.opacity = '1';
+            }, 10);
+        }
+
+        document.addEventListener('click', (e) => {
+            const tooltip = document.getElementById('noteTooltip');
+            if (!e.target.classList.contains('inline-note')) {
+                tooltip.style.opacity = '0';
+                setTimeout(() => tooltip.classList.add('hidden'), 200);
+            }
+        });
+
+        function calcOverall() {
+            const inputs = ['scoreTR', 'scoreCC', 'scoreLR', 'scoreGRA'];
+            let sum = 0; let allFilled = true;
+            inputs.forEach(id => {
+                const val = document.getElementById(id).value;
+                if(val === '') allFilled = false;
+                else sum += parseFloat(val);
+            });
+            if(!allFilled) { document.getElementById('scoreOverall').innerText = "-"; return; }
+            const avg = sum / 4;
+            let rounded = Math.round(avg * 2) / 2;
+            document.getElementById('scoreOverall').innerText = Number.isInteger(rounded) ? rounded + ".0" : rounded;
+        }
+
+        // --- 5. DATA ENCODING, ANTI-CHEAT & LINK GENERATION ---
+        function parseURLData() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const dataParam = urlParams.get('data');
+            if (dataParam) {
+                try {
+                    const decoded = decodePayload(dataParam);
+                    if(decoded && decoded.data) appState = decoded;
+                } catch(e) {
+                    console.error("Invalid URL Data", e); 
+                    showMessageBox("Đường link không hợp lệ hoặc bị lỗi.", true);
+                }
+            }
+        }
+
+        function setupAntiCheat() {
+            document.addEventListener('visibilitychange', function() {
+                if (document.hidden && appState.m === 'student') {
+                    appState.c++;
+                    const cheatBlock = document.getElementById('cheatWarningBlock');
+                    if (cheatBlock) {
+                        cheatBlock.classList.remove('hidden');
+                        cheatBlock.classList.add('flex');
+                        document.getElementById('cheatCountDisplay').innerText = appState.c;
+                    }
+                    showMessageBox(`Cảnh báo chuyển Tab lần ${appState.c}! Hệ thống đã ghi nhận.`, true);
+                }
+            });
+        }
+
+        function setupPastePrevention() {
+            document.getElementById('essayContent').addEventListener('paste', function(e) {
+                e.preventDefault();
+                showMessageBox("Hệ thống: Nghiêm cấm sử dụng tính năng dán (Paste) để copy bài!", true);
+            });
+        }
+
+        function encodePayload(obj) {
+            const jsonStr = JSON.stringify(obj);
+            const utf8Str = encodeURIComponent(jsonStr).replace(/%([0-9A-F]{2})/g, function(match, p1) {
+                return String.fromCharCode('0x' + p1);
+            });
+            const b64 = btoa(utf8Str);
+            return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        }
+
+        function decodePayload(encodedStr) {
+            let b64 = encodedStr.replace(/-/g, '+').replace(/_/g, '/');
+            while (b64.length % 4 !== 0) b64 += '=';
+            const utf8Str = atob(b64);
+            const jsonStr = decodeURIComponent(utf8Str.split('').map(function(c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+            return JSON.parse(jsonStr);
+        }
+
+        function generateLink(targetMode) {
+            saveCurrentContext(); 
+            
+            if (targetMode === 'grade') {
+                appState.n = document.getElementById('studentName').value.trim();
+                if (!appState.n) { 
+                    showMessageBox("Vui lòng nhập Họ và Tên trước khi nộp bài!", true); 
+                    document.getElementById('studentName').focus(); 
+                    return; 
+                }
+                
+                // Requirement: all 4 questions must be completed
+                let allAnswered = appState.data.every(q => q.s.trim().length > 10);
+                if (!allAnswered) {
+                    showMessageBox("Vui lòng hoàn thành bài viết cho đủ cả 4 câu hỏi trước khi nộp bài!", true);
+                    return;
+                }
+            }
+
+            let payload = JSON.parse(JSON.stringify(appState));
+            payload.m = targetMode;
+
+            try {
+                const encoded = encodePayload(payload);
+                const baseUrl = window.location.href.split('?')[0].split('#')[0];
+                window.currentShareUrl = `${baseUrl}?data=${encoded}`;
+
+                const banner = document.getElementById('shareBanner');
+                const bannerText = document.getElementById('bannerText');
+                
+                if (targetMode === 'grade') {
+                    const btn = document.getElementById('submitStudentBtn');
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-check mr-2"></i> Đã Nộp Bài';
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                    document.getElementById('studentName').readOnly = true;
+                    document.getElementById('essayContent').readOnly = true;
+                    bannerText.innerText = "Đã lưu bài! Click 'Copy Link' để gửi link này cho giáo viên chấm.";
+                } else if (targetMode === 'feedback') {
+                    const btn = document.getElementById('submitTeacherBtn');
+                    btn.disabled = true;
+                    btn.innerHTML = '<i class="fa-solid fa-check mr-2"></i> Đã Tạo Link';
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                    bannerText.innerText = "Đã tạo link Feedback thành công! Hãy Copy link và gửi lại cho học sinh.";
+                    banner.classList.replace('bg-primary', 'bg-yellow-600');
+                }
+
+                banner.classList.remove('hidden');
+                banner.classList.add('banner-enter');
+                window.scrollTo({ top: 0, behavior: 'smooth' }); 
+
+            } catch (err) {
+                console.error("Encoding Error:", err);
+                showMessageBox("Lỗi tạo link: Dữ liệu quá lớn. Vui lòng kiểm tra lại nội dung.", true);
+            }
+        }
+
+        // --- 6. NAVIGATION CONTROL ---
+        function navigateQuestion(direction) {
+            saveCurrentContext();
+            let newIndex = currentQIndex + direction;
+            if (newIndex < 0) newIndex = 0;
+            if (newIndex > 3) newIndex = 3;
+            if (newIndex !== currentQIndex) {
+                loadQuestion(newIndex);
+            }
+        }
+
+        // --- 7. HELPER FUNCTIONS ---
+        function copyShareLink() {
+            if (!window.currentShareUrl) return;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(window.currentShareUrl).then(() => { showMessageBox("Đã copy link thành công!"); })
+                .catch(err => { executeFallbackCopy(window.currentShareUrl); });
+            } else { executeFallbackCopy(window.currentShareUrl); }
+        }
+
+        function executeFallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed"; textArea.style.opacity = "0";
+            document.body.appendChild(textArea);
+            textArea.focus(); textArea.select();
+            try {
+                document.execCommand('copy');
+                showMessageBox("Đã copy link thành công!");
+            } catch (err) { window.prompt("Tự động copy bị chặn. Vui lòng copy thủ công (Ctrl+C):", text); } 
+            finally { document.body.removeChild(textArea); }
+        }
+
+        function showMessageBox(msg, isError = false) {
+            const box = document.createElement('div');
+            box.style.position = 'fixed'; box.style.bottom = '80px'; box.style.right = '24px';
+            box.style.backgroundColor = isError ? '#ef4444' : '#059669';
+            box.style.color = 'white'; box.style.padding = '12px 24px'; box.style.borderRadius = '8px';
+            box.style.boxShadow = '0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05)';
+            box.style.zIndex = '1000'; box.style.transition = 'opacity 0.3s ease-in-out, transform 0.3s ease-in-out';
+            box.style.transform = 'translateY(20px)'; box.style.opacity = '0';
+            box.innerHTML = `<i class="fa-solid ${isError ? 'fa-triangle-exclamation' : 'fa-circle-check'} mr-2 text-lg"></i> <span class="font-medium">${msg}</span>`;
+            document.body.appendChild(box);
+            requestAnimationFrame(() => { box.style.transform = 'translateY(0)'; box.style.opacity = '1'; });
+            setTimeout(() => { box.style.opacity = '0'; box.style.transform = 'translateY(20px)'; setTimeout(() => document.body.removeChild(box), 300); }, 4000);
+        }
+
+        // Start App
+        window.onload = initApp;
+
+    </script>
+</body>
+</html>
